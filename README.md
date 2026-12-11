@@ -5,9 +5,9 @@ Research Tree 用一棵树记录研究问题、假设和实验结果。每张假
 ## 第一次使用
 
 1. 安装 Python 3.7 或更高版本，准备好 Chrome 或 Edge。
-2. 在发布页的 **Assets** 下下载组内部署 ZIP，完整解压到一个文件夹。[下载 0.6.1+sync.1](https://github.com/EurusC/research-tree-sync/releases/tag/sync-0.6.1-1)
+2. 在发布页的“发布附件”（Assets）下下载组内部署 ZIP，完整解压到一个文件夹。[下载 0.6.1+sync.1](https://github.com/EurusC/research-tree-sync/releases/tag/sync-0.6.1-1)
 3. Windows 双击 `start.cmd`。Linux 或 macOS 在解压目录打开终端，运行 `sh start.sh`。使用期间保持启动窗口开着。
-4. 浏览器会打开 `http://127.0.0.1:8797/research-tree/`。填写标题和研究问题，点 **Save**，输入计划名，再点 **Save to server**。之后的修改约两秒后自动保存。想先看一棵完整的树，可以点 **Example**。
+4. 浏览器会打开 `http://127.0.0.1:8797/research-tree/`。填写标题和研究问题，点“保存”（Save），输入计划名，再点“保存到服务器”（Save to server）。之后的修改约两秒后自动保存。想先看一棵完整的树，可以点“示例”（Example）。
 
 默认数据目录是用户主目录下的 `ResearchTree`。其中 `plans/` 保存当前计划，`history/` 为每个计划保留最近 200 个旧版本。备份时复制整个 `ResearchTree` 文件夹即可。
 
@@ -26,307 +26,250 @@ Windows 和 Linux 均从发布 ZIP 解压启动，并验证了保存和重启恢
 
 本版基于 Anderson Da Silva 的 Research Tree v0.6.1，沿用 GPL-3.0-or-later 许可证。[上游仓库](https://github.com/Andersyes/Research-plan-maker) · [组内版改动](CHANGES-SYNC.md) · [许可证](LICENSE)
 
-## Upstream Research Tree
+## 用假设树组织研究
 
-A tool for planning and following a research project as a tree of hypotheses.
+每个研究问题下面可以有多个起始假设。每张卡片记录一个假设（H）以及检验它的方法（T）。检验有三种结果：支持、反驳、尚无定论。每种结果都可以引出不同的后续假设。记录结果后，卡片会变为对应颜色，你可以写下结论（C），也可以把结论单独画在两个假设之间，让读者看到下一步实验的依据。
 
-- Each card is a **hypothesis** (H) with the **test** (T) that will decide it.
-- A test has three possible outcomes: **supported**, **refuted** or **inconclusive**. Each outcome opens a branch for the next hypothesis.
-- When a test is done, the card takes the colour of its outcome and you write the **conclusion** (C). The conclusion can also be drawn as a **box of its own** between the hypothesis and the next ones, so they clearly follow from what the test showed.
-- The path your results actually took is written out as the **research story**: what you learned, how you got there, what is open now. It can be copied or downloaded as Markdown, or printed to PDF.
-- **History** compares the plan as it was (a snapshot) with what actually happened.
-- Some pathways end with a definitive answer to the research question: a hypothesis at the end of a branch can be turned into a **final conclusion** (■), which ends the pathway there.
-- At the end of each research question's tree, a **recap** lists what its tests found: the final conclusions the results have reached first, then each result and its conclusion, in tree order.
-- The **Calendar** shows when each test runs and the other events of the plan (tasks, writing, presentations, meetings, deadlines), as a month or as a timeline with the links between them.
+沿着实际结果走过的分支，工具会生成一份研究叙事，说明已经学到了什么、依据是什么、还有哪些问题待解。研究叙事可复制或下载为 Markdown，也可打印为 PDF。若某条路径已经回答了研究问题，可用最终结论（■）结束它。每棵树末尾的汇总框先列出已经达到的最终结论，再按树的顺序列出各项结果及结论。日历用于安排实验、写作、报告、会议和截止日期，历史记录用于比较原计划和实际进展。
 
-## Running it
+## 离线浏览器版与桌面版
 
-### In a browser
+### 在浏览器中离线使用
 
-Open `app/index.html`. There is nothing to install, no server and no account, and it works offline.
+直接打开 `app/index.html` 即可离线使用，无需安装、服务器或账号。每份计划保存为一个 `.research.json` 文件，可放在项目目录、共享盘或 Git 仓库中。
 
-Plans are saved as `.research.json` files wherever you choose: a project folder, a shared drive, a git repository.
+- **Chrome 和 Edge** 可以把修改写回原文件。自动保存默认开启，修改后约两秒写入。刷新页面后仍能识别原文件，首次保存时浏览器可能再次请求写入权限。
+- **Firefox 和 Safari** 可以打开所选文件。每次保存都会下载一份新副本，离线模式下需手动保存。
 
-- **Chrome and Edge:** Save writes back to the file you opened, and **Autosave** (on by default) saves it two seconds after each change. After a reload the app still knows which file it was; the first Save asks the browser for permission again.
-- **Firefox and Safari:** Open reads a file you pick, and Save downloads a new copy each time (no Autosave).
+点击工具栏的“示例”（Example），或从 `examples/` 打开以下任一文件。也可以将计划文件拖到窗口中打开。
 
-To try it, click **Example** in the toolbar and pick one, or open a file from `examples/`:
-
-- **Slow tomatoes in greenhouse B** (`greenhouse.research.json`): a short horticulture study, small enough to see how everything works.
-- **Aerosol effects on marine stratocumulus** (`aerosol-clouds.research.json`): a PhD plan on aerosol–cloud–radiation interactions, with satellite analyses, ship tracks and large-eddy simulations, conclusion boxes, final conclusions, requirements, plots, a calendar of papers and talks, and a snapshot of the thesis proposal. Its numbers are made up.
-
-You can also drop a plan file on the window to open it.
-
-### As a desktop app
-
-The same app in its own window, for **macOS** (Apple silicon and Intel), **Windows** and **Linux**, with native open and save dialogs, Autosave on every system, and a check when you close the window with unsaved changes.
-
-**Download:** the upstream desktop installers are on the [upstream Releases](https://github.com/Andersyes/Research-plan-maker/releases) page:
-
-| System | File |
+| 示例 | 可以看到什么 |
 | --- | --- |
-| macOS, Apple silicon (M1 and later) | `Research.Tree_…_aarch64.dmg` |
-| macOS, Intel | `Research.Tree_…_x64.dmg` |
-| Windows | `Research.Tree_…_x64-setup.exe` or `.msi` |
-| Linux | `.AppImage` (any distribution), `.deb` (Debian, Ubuntu), `.rpm` (Fedora) |
+| B 温室里长得慢的番茄（`greenhouse.research.json`） | 一项简短的园艺研究，适合第一次练习从假设走到结论。 |
+| 气溶胶对海洋层积云的影响（`aerosol-clouds.research.json`） | 一份研究气溶胶、云和辐射相互作用的博士课题计划，包含卫星分析、船迹、大涡模拟、前置条件、图表、最终结论、论文与报告日历，以及开题快照。示例中的数字为虚构数据。 |
 
-The apps are not signed with a paid developer certificate yet, so the first launch needs one extra step:
+### 使用上游桌面版
 
-- **macOS:** right-click the app, choose **Open**, then **Open** again. If macOS says the app is damaged, run `xattr -cr "/Applications/Research Tree.app"` in Terminal once.
-- **Windows:** in the blue SmartScreen window, click **More info**, then **Run anyway**.
-- **Linux (AppImage):** make it executable (`chmod +x Research.Tree_*.AppImage`), then run it.
+桌面版在独立窗口中运行，支持系统原生的打开和保存对话框、自动保存，以及关闭窗口前的未保存检查。[下载上游桌面安装包](https://github.com/Andersyes/Research-plan-maker/releases)
 
-**Making a release:** the installers are built by GitHub Actions (`.github/workflows/desktop.yml`) on macOS, Windows and Linux machines. Bump the version in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, then push a tag:
+| 系统 | 安装文件 |
+| --- | --- |
+| macOS，Apple 芯片（M1 及后续型号） | `Research.Tree_…_aarch64.dmg` |
+| macOS，Intel 芯片 | `Research.Tree_…_x64.dmg` |
+| Windows | `Research.Tree_…_x64-setup.exe` 或 `.msi` |
+| Linux | 通用包 `.AppImage`，Debian 和 Ubuntu 可用 `.deb`，Fedora 可用 `.rpm` |
 
-```bash
-git tag v0.3.0
-```
+上游此版本未使用付费开发者证书签名，首次启动时可能需要以下操作。
 
-```bash
-git push origin v0.3.0
-```
+- **macOS**：右键点击应用，选择“打开”，再点一次“打开”。如果系统提示应用已损坏，上游给出的处理方法是在终端运行一次 `xattr -cr "/Applications/Research Tree.app"`。
+- **Windows**：出现 SmartScreen 蓝色提示时，选择“更多信息”，再选“仍要运行”。
+- **Linux**：使用 AppImage 时，先运行 `chmod +x Research.Tree_*.AppImage` 添加执行权限，再启动应用。
 
-The workflow can also be run by hand from the Actions tab. It makes a draft release with every installer attached; check it, then publish it.
-
-**Building it yourself:** it needs [Rust](https://www.rust-lang.org/tools/install) and Node.js (on Linux, also the [WebKitGTK libraries](https://v2.tauri.app/start/prerequisites/#linux)). Then, in this folder:
+**自行构建。** 安装 Rust 和 Node.js。Linux 还需要 WebKitGTK 相关开发库。进入仓库目录，运行以下命令启动开发版。[Rust 安装说明](https://www.rust-lang.org/tools/install) · [Linux 构建依赖](https://v2.tauri.app/start/prerequisites/#linux)
 
 ```bash
 npm install
-```
-
-```bash
 npm run desktop
 ```
 
-`npm run desktop:build` makes the installers for the system you are on in `src-tauri/target/release/bundle/`.
+运行 `npm run desktop:build` 可为当前系统构建安装包，输出到 `src-tauri/target/release/bundle/`。
 
-## Saving and sharing
+**发布桌面安装包。** 维护者应同步更新 `package.json`、`src-tauri/tauri.conf.json` 和 `src-tauri/Cargo.toml` 中的版本号，再推送对应标签。以下沿用上游的历史标签举例。
 
-**The file is the real copy.** A plan is one `.research.json` file: plain text, readable, small, and fine in git, Dropbox, OneDrive, Google Drive or an email attachment. File names made from the title use only letters, digits and dashes, so they work on every system.
+```bash
+git tag v0.3.0
+git push origin v0.3.0
+```
 
-**Saving is safe.** The new version is written next to the old one, read back and checked, and only then replaces it. A save that fails (a full disk, a lost network drive) leaves the old file whole, and says so. If the file was moved or deleted, Save asks where to put it.
+GitHub Actions 会按 `.github/workflows/desktop.yml` 在三个系统上构建，将安装包附到发布草稿中，供维护者检查后发布。也可以在仓库的工作流页面手动运行。
 
-**Nothing is lost between saves.** After every change, a draft of the plan is kept on this computer, and it comes back the next time you open Research Tree if it was not saved.
+## 保存、恢复与分享
 
-**Saved versions.** Each time a plan is opened or saved, a copy is kept on this computer (the last 30 of each file, every 10 minutes at most while Autosave runs). **History → Saved versions on this computer** lists them: open one as a copy, or download it. This is how you get back a version after a bad save, a co-author's overwrite or a damaged file.
+- **计划文件。** 每份计划是一个 UTF-8 纯文本文件，可纳入 Git，也可通过 Dropbox、OneDrive、Google 云端硬盘或邮件附件共享。根据标题生成的文件名使用字母、数字和短横线。
+- **写入与校验。** 写回文件时，应用先在旧文件旁写入新版本，读回校验后再替换。磁盘已满或网络盘断开时会报告失败并保留旧文件。如果原文件已移动或删除，保存时会询问新位置。
+- **草稿与旧版本。** 修改后会在当前设备保留草稿，下次打开可恢复尚未保存的工作。每次打开或保存计划时，也会留下可恢复的本机副本，每个文件保留最近 30 份，自动保存期间最多每十分钟留一份。在“历史 → 此设备上保存的版本”中，可将旧版本作为副本打开，或下载备份。组内同步服务另外保留前文所述的 200 个历史版本。
+- **多人编辑。** 保存前，应用会检查文件自打开以来是否已被他人修改。发生冲突时会暂停自动保存，请你决定是否覆盖。重新切回窗口时也会提示外部修改，可选择重新加载，自己的版本会留在本机历史中。
+- **分享网页。** 使用“分享网页”（Share page）会生成一个独立的 `.html` 文件。导师或合作者可以直接在浏览器查看假设树和研究叙事。网页也内嵌了完整计划，可重新拖入应用编辑或批注，随后另存为新的 `.research.json` 文件。
 
-**Co-authors.** Before saving, the app checks that nobody changed the file since you opened it. If someone did, it asks before replacing their version, and Autosave pauses until you decide. When you come back to the window, it tells you if the file changed and offers to reload it (your version is kept in Saved versions).
+## 常用操作
 
-**Share page.** Makes one `.html` file of the plan: the tree and the research story, readable in any web browser on any device, with nothing to install. Send it to a supervisor, a committee or a co-author. The page also carries the whole plan, so Research Tree opens it (Open…, or drop it on the window) to edit or comment; saving then makes a new `.research.json` file.
+下表使用中文描述界面。快捷键以 macOS 的 ⌘ 表示，支持相应操作的 Windows 和 Linux 环境通常使用 Ctrl。
 
-## Using it
-
-| Do this | How |
+| 想做什么 | 操作方法 |
 | --- | --- |
-| Write the research question | Click the **RQ** card |
-| Keep only the essentials on screen | **Simple** at the top (next to the tabs); **Full** brings everything back. See [Simple and Full](#simple-and-full) |
-| Add a hypothesis | Click an empty branch (`✓ If supported → next hypothesis`), or **Next hypotheses** in the side panel |
-| See what a research question has found | The **recap** box at the end of its tree lists each result with its conclusion, and how many hypotheses are tested. It updates by itself; write the conclusions in each hypothesis. Click it to open the question |
-| Put a conclusion between two hypotheses | Point at a hypothesis and click **+ C1** on the side its follow-ups leave from, or **+ Show as a box in the tree** under Conclusion in the side panel. The box shows the outcome and the conclusion; click it to write the conclusion, ✕ to take the box away (the conclusion stays with the hypothesis) |
-| End a pathway with an answer to the question | Select a hypothesis at the end of a branch → **■ Make it a final conclusion** (under Next hypotheses). Its text becomes the conclusion; write the answer it gives. **Turn back into a hypothesis** brings back its hypothesis, test and result. See [Final conclusions](#final-conclusions) |
-| Add an alternative first hypothesis | **Add an alternative hypothesis** under the RQ |
-| Study several research questions at once | **Add a parallel research question**, under the last tree or in the plan panel. Each question has its own tree |
-| Change the tree's font | The font menu at the bottom left of the tree: serif (the default), sans serif, rounded or monospace. Saved with the plan and used in exports |
-| Turn the tree | The direction menu next to the font: left to right (the default), top to bottom, right to left or bottom to top. Saved with the plan and used in exports |
-| Make the side panel's text larger or smaller | **A−** / **A+** at the top of the panel (click the percentage for 100 %) |
-| Make the side panel wider | Drag its left edge (double-click: back to the default width) |
-| Say how likely you think it is | **Confidence before testing**: a slider from 0 to 100 % |
-| Lock a prediction before the test | **🔒 Lock prediction**: the test, prediction, criteria and confidence are frozen with the date. **Amend…** unlocks them, and the reason and old prediction are kept |
-| Record a result | **Outcome**: supported, refuted or inconclusive |
-| Say a hypothesis also follows from another result | **Follows from** → pick the hypothesis and the outcome → **Add**. Drawn as a dashed line |
-| Change which outcome a hypothesis follows | **Follows from** → the menu after its parent: if supported, if refuted or if inconclusive |
-| Say a hypothesis needs something first | **Requirements** → pick a test, a hypothesis or an event and what it needs (done, supported, refuted) → **Add**. Drawn as a dotted purple line; the card shows ⚠ if it runs before its requirement is met |
-| Attach a plot | **Evidence** → **+ Add a plot**, or drop or paste an image on the Evidence section. Click the thumbnail to see it large |
-| Plan when a test runs | **When**: a start and an end date. **◆ Milestone** puts it in the calendar as a milestone |
-| See the calendar | **Calendar** → **Month** or **Timeline** (days, weeks or months). Drag a bar to move it, its ends to change its dates; click an undated item to schedule it |
-| Take something off the calendar | Select it and press Delete, click the **✕** at the end of its timeline row, or **Remove from the calendar** / **Clear dates** in the panel. Only the dates go: a hypothesis stays in the tree, an event stays without dates |
-| Choose the colours of the events | **Colours** in the calendar's toolbar: a colour for each kind (task, writing, presentation, meeting, deadline, other), or a set (Default, Colour-blind safe, Bright, Soft). They are yours, kept in this browser for every plan, and the exports use them |
-| Export the calendar | **SVG**, **PNG** or **PPTX** in the calendar's toolbar: the month shown, or the whole timeline at its scale. See [Exporting the calendar](#exporting-the-calendar) |
-| Add a task, a presentation, a writing session… | **Calendar** → **+ Event**, or double-click a day in the month. An event has a kind, dates, notes, requirements, and can be a milestone |
-| Copy part of the tree | Select a hypothesis and ⌘C (copies it with its follow-ups) or ⌘X; select where it goes and ⌘V. On a hypothesis you pick the branch, on an RQ it becomes a first-level hypothesis, with nothing selected it goes to a new or existing question. The buttons in the panel do the same |
-| Copy a whole research question | **Copy the tree** in the question's panel, then ⌘V |
-| Comment | **Comments**, on a hypothesis or on the whole plan. Comments are signed with your name and can be resolved |
-| Take a snapshot of the plan | **History** → name it → **Take a snapshot** |
-| Compare the plan with what happened | **History** → pick a snapshot |
-| Export the tree as an image | **SVG** or **PNG** at the bottom left of the tree |
-| Put the tree in a presentation | **PPTX**: one PowerPoint slide with editable cards |
-| Hide a branch | The **−** button on a card |
-| Move around | Drag the background; scroll to pan; ⌘/Ctrl + scroll (or pinch) to zoom; **Fit** |
-| Undo, redo | ⌘Z, ⇧⌘Z (outside text fields) |
-| Open, save, save as | ⌘O, ⌘S, ⇧⌘S, or drop a file on the window |
-| Share with someone who does not use Research Tree | **Share page**: one `.html` file that opens in any browser |
-| Get back an earlier version | **History** → **Saved versions on this computer** |
+| 填写研究问题 | 点击研究问题卡（RQ）。 |
+| 简化画面 | 在顶部选择“简洁”（Simple），选择“完整”（Full）可恢复所有信息。 |
+| 添加后续假设 | 点击对应结果下的空分支，或使用侧栏中的“后续假设”。 |
+| 查看一个问题已得出的结论 | 树末尾的汇总框会自动列出检验数量、各项结果和结论。点击可打开研究问题，结论在对应假设中填写。 |
+| 在两个假设之间显示结论 | 将指针移到假设卡上，点击引出后续分支一侧的“+ C1”，或在侧栏“结论”中选择在树中显示结论框。点击框可编辑，点 ✕ 可隐藏框并保留文字。 |
+| 用最终结论结束一条路径 | 选中分支末端的假设，在“后续假设”中将其转为最终结论（■）。需要继续研究时，可将它转回假设。 |
+| 提出另一个起始假设 | 在研究问题卡下选择“添加备选假设”。 |
+| 同时研究多个问题 | 在最后一棵树下方或计划面板中选择“添加并行研究问题”。 |
+| 改变字体和生长方向 | 使用树左下角的菜单。字体有衬线、无衬线、圆体和等宽四种，方向可选向右、向下、向左或向上。设置会随计划保存并用于导出。 |
+| 调整侧栏字号和宽度 | 点侧栏上方的 A− 或 A+ 调字号，点百分比恢复 100%。拖动左边缘调宽度，双击边缘恢复默认值。 |
+| 写下置信度并锁定预测 | 用滑块记录检验前的置信度（0–100%），点“锁定预测”即可固定检验方法、预测、判据、置信度和锁定日期。需要修订时填写原因，旧预测会保留。 |
+| 记录结果 | 在“结果”中选支持、反驳或尚无定论，并填写结论。 |
+| 指明假设由哪些结果引出 | 在“源自”（Follows from）中选择假设和结果，再点“添加”。额外连线显示为虚线。要改所属分支，可在父假设后的菜单中更换结果。 |
+| 添加前置条件 | 在“前置条件”中选择检验、假设或事件，指定须完成、获支持或被反驳，再添加。条件以紫色点线显示。提前开始时卡片会标出 ⚠。 |
+| 添加实验图 | 在“证据”中选择“添加图”，也可拖入或粘贴图片。点击缩略图可放大查看。 |
+| 安排检验时间 | 在“时间”中填开始和结束日期。勾选“◆ 里程碑”可在日历中以菱形显示。 |
+| 浏览或调整日程 | 打开“日历”，选择“月视图”或按日、周、月显示的“时间线”。拖动条形可平移，拖两端可改日期，点击未排期事项可安排时间。 |
+| 取消排期 | 选中事项按 Delete，点击时间线行末的 ✕，或在面板选择“从日历移除”或“清除日期”。假设和事件会保留。 |
+| 更换事件颜色 | 在日历工具栏点“颜色”，可分别设置任务、写作、报告、会议、截止日期等颜色，也可选默认、色觉友好、鲜明或柔和配色。设置保存在当前浏览器，适用于所有计划及导出。 |
+| 添加任务、报告、写作等事件 | 在日历中点“添加事件”，或双击月视图中的一天。可设置类型、日期、备注、前置条件和里程碑。 |
+| 复制或剪切子树 | 选中假设按 ⌘C 或 ⌘X，选择目标后按 ⌘V。粘贴到假设时选择分支，粘贴到研究问题时成为一级假设。未选中目标时可放到新问题或已有问题下，也可用面板按钮操作。 |
+| 复制整棵问题树 | 在研究问题面板选“复制此树”，再按 ⌘V。 |
+| 评论 | 在假设或整份计划的“评论”中署名留言。处理完可标记为已解决。 |
+| 留下计划快照并比较 | 在“历史”中命名并创建快照。之后选择该快照，即可比较计划与实际进展。 |
+| 导出树或日历 | 在树左下角或日历工具栏选择 SVG、PNG 或 PPTX。PPTX 中的卡片和条形可编辑。 |
+| 折叠分支 | 点击卡片上的 −。 |
+| 平移和缩放 | 拖动背景或滚动以平移。按住 ⌘ 或 Ctrl 滚动，或双指捏合以缩放。点击“适应窗口”可查看全图。 |
+| 撤销、重做 | 在文本框外按 ⌘Z 或 ⇧⌘Z。 |
+| 打开、保存、另存 | 分别按 ⌘O、⌘S、⇧⌘S。也可将文件拖入窗口打开。 |
+| 分享或恢复旧版本 | 点击“分享网页”导出独立网页。在“历史 → 此设备上保存的版本”中取回旧副本。 |
 
-### Numbering
+### 假设编号
 
-IDs follow the path through the tree, so you can tell where a hypothesis sits from its ID:
+起始假设依次编号为 `H1`、`H2`。对 `H1` 而言，`H1.1`、`H1.2`、`H1.3` 分别表示由支持、反驳和尚无定论引出的下一步。同一结果下有多个假设时加字母，例如 `H1.2.1a` 和 `H1.2.1b`。`H1.2` 的检验和结论分别为 `T1.2`、`C1.2`。
 
-- `H1`, `H2` are alternative first hypotheses.
-- `H1.1` follows if H1 is supported, `H1.2` if it is refuted, `H1.3` if it is inconclusive.
-- Two hypotheses on the same outcome get letters: `H1.2.1a`, `H1.2.1b`.
-- The test and conclusion of `H1.2` are `T1.2` and `C1.2`.
-- With several research questions, each is numbered from H1, and the hypotheses of the second question and after carry its number: `Q2·H1`, `Q2·H1.2`, `Q2·T1.2`. The first question's hypotheses stay `H1`, `H1.2`.
+每个研究问题都从 H1 开始。第二个问题及之后的编号带问题前缀，例如 `Q2·H1`、`Q2·H1.2` 和 `Q2·T1.2`。编号根据树形结构计算，增删后会更新。多个父节点共用一个假设时，以第一个父节点为主计算编号，其余来源列在卡片上。
 
-IDs are computed, not stored, so they stay right when you add or delete hypotheses. A hypothesis with several parents is numbered from its first one (its main parent); the others are listed on the card ("also after H2 ✗").
+### 简洁视图与完整视图
 
-### Simple and Full
+简洁视图用较大字号和间距显示问题、假设、状态、结果及分支关系。侧栏保留假设、状态、结果和后续假设，层级标签隐藏进度。切回完整视图即可看到检验、结论框、汇总、其他父节点、前置条件、日期、里程碑、置信度、图表、备注、评论，以及日历和历史标签。视图选择保存在当前设备上，切换不影响计划内容。图片、幻灯片和分享网页均按当前视图导出。
 
-**Simple** is for framing what matters most: only the research questions and the hypotheses, with their status and outcome, and which outcome of one leads to the next. Cards hold just the hypothesis and its status or outcome, in larger type and with more room between them; level labels drop their progress. Tests, conclusions and conclusion boxes, recaps, extra parents ("Follows from"), requirements, dates, milestones, confidence, plots, notes and comments are hidden, as are the Calendar and History tabs; the panel keeps the hypothesis, its status and outcome, its next hypotheses, copy and paste, and Delete. **Full** shows everything. Switching never deletes anything: what Simple hides is still in the plan and comes back in Full. The choice is kept on this computer, not in the plan file. Exports (SVG, PNG, PPTX, Share page) show the tree as the current view shows it.
+### 日历与时间线
 
-### Calendar and timeline
+为检验填入起止日期后，它就会出现在日历中。伦理申请、会议报告或待写章节等可另建为事件。月视图按日期排列，时间线按树的顺序为每项检验或事件分配一行，用箭头画出分支关系和前置条件，并标出今天的位置。事项少时行高随窗口展开，数量多时可滚动。已过结束日期且未完成的事项用红框标记。未排期事项列在下方，点击即可设定日期。里程碑用菱形表示，浅色条形上的文字自动变深。
 
-Give a test a start and end date (**When**, in its panel) and it shows in the **Calendar** tab. Other things the plan depends on, such as an ethics form, a conference talk or a chapter to write, are **events**, added with **+ Event**. **Month** lays them out on a month grid; **Timeline** puts one row per item, in the order of the tree, with the tree's links and the requirements drawn as arrows between the bars, and a line for today, so you can see where you are and what waits on what. Its rows stretch to fill the window's height, with bigger bars and text when there are few of them; with many, they keep a minimum height and the timeline scrolls. Overdue items (past their end and not done) are outlined in red. Items without dates are listed under the calendar: click one to give it dates. Tests and events marked **◆ Milestone** are drawn as diamonds. Each kind of event has its colour; **Colours** lets you pick your own, or a colour-blind-safe set. Your colours are kept in this browser (not in the plan), apply to every plan, and are used by the exports; on a filled bar the text turns dark when the colour is light.
+在日历中移除事项只会清除日期。删除或剪切假设应在树视图中操作。若要彻底删除事件，可选“删除此事件”。
 
-The calendar only changes dates. Taking a hypothesis off the calendar (Delete, **✕**, **Remove from the calendar**) clears its test's dates and leaves the hypothesis in the tree; hypotheses can't be deleted or cut from the Calendar tab, only from the Tree. Events can be taken off the calendar the same way, or deleted with **Delete this event**.
+### 前置条件与多个来源
 
-### Requirements
+前置条件表示开始前需要满足的要求，例如先完成另一项检验、让某个假设得到支持或反驳，或先办完一件事。它不改变假设在树中的位置。卡片会列出所需条件，树和时间线用紫色点线连接。条件未满足便开始或完成时，卡片显示 ⚠。若要求某个假设得到支持，而它已被反驳，条件线变红并显示警告。
 
-A hypothesis or an event can **require** something else first: that a test is done, that a hypothesis is supported or refuted, or that an event is done. Unlike **Follows from**, a requirement does not change where the hypothesis sits in the tree. Requirements show as "needs …" on the card and as dotted purple lines in the tree and the timeline. If the hypothesis is running or done while a requirement is not met, the card shows ⚠; if the requirement can no longer be met (the hypothesis it needs supported was refuted), the line turns red and the card shows ⚠ too.
+一个假设也可以由多个结果引出。例如，“滴头未堵塞”或“氮含量偏低”都可能引出“检查养分是否淋失”。在“源自”中添加第二个父节点后，任一父节点结果满足条件，这条路径就成立。研究叙事会列出实际触发的结果。应用会拒绝形成环路的连线。删除一个父假设时，仍与其他来源相连的后续假设会保留在另一父节点下。
 
-### Final conclusions
+### 最终结论
 
-Some pathways do not need another hypothesis: their result answers the research question. Select the hypothesis at the end of such a branch and click **■ Make it a final conclusion** under Next hypotheses (in Simple too). It becomes a box with a double outline, labelled like a conclusion (C1.2 instead of H1.2), holding the answer: its conclusion, or its hypothesis to start from, which you then rewrite.
+若某条分支已回答研究问题，可在末端假设的“后续假设”中选择“转为最终结论”。简洁视图也支持此操作。最终结论使用双边框，编号由 `H1.2` 变为 `C1.2`。框内优先使用已有结论，若为空则以假设文字为起点，可直接改写为答案。
 
-- **Reached** (in the accent colour) when the results on the way lead to it; **Pending** while a test on the way has no result; faded and **Not reached** when the results went another way.
-- It ends the pathway: no test, no dates, no follow-ups, and nothing can require it or follow from it. It can still follow from several results (**Follows from**, in Full).
-- Only a hypothesis with nothing after it can become one: no follow-ups, no hypothesis following from it, and no requirement on it.
-- The **recap** of its question lists the final conclusions reached first; the **research story** opens with them (**The answer**) and ends each line of inquiry with its final conclusion. They are left out of the calendar and of the "tested" counts.
-- **Turn back into a hypothesis** restores its hypothesis, test and result, which were kept; ⌘Z undoes either way.
+- 路径上的结果都指向该结论时，标记为“已达到”。仍有检验等待结果时，标记为“待定”。结果走向其他分支时，结论淡显并标为“未达到”。
+- 最终结论结束当前路径，可以有多个结果来源，但没有自己的检验、日期或后续分支。只有没有后续节点、也未被其他假设引用或设为前置条件的末端假设才能转换。
+- 问题汇总优先列出已达到的最终结论，研究叙事在开头给出答案，并在每条研究路径末尾列出相应结论。它们不计入已检验数量，也不进入日历。
+- 选择“转回假设”可恢复原有假设、检验及结果。两个方向的转换均可撤销。
 
-### Copy and paste
+### 复制子树与并行研究
 
-⌘C on a hypothesis copies it with all its follow-ups (and their conclusions, requirements, plots and dates); **Copy the tree** in a research question's panel copies the whole question. Paste with ⌘V on a hypothesis (you choose the branch), on a research question, or with nothing selected (a new research question). The copy gets new IDs; links and requirements inside the copied part point to the copies, those to the rest of the plan are kept. You can paste into another plan: the clip goes through the system clipboard as JSON.
+复制假设会带上全部后续假设、结论、前置条件、图表和日期。副本获得新标识，内部连接指向对应副本，与计划其他节点的连接则保留。剪贴板使用 JSON，可跨计划粘贴。
 
-### Parallel research questions
+同一份计划可并行研究多个问题，例如论文的不同章节。每个问题有独立的树，依次纵向排列，进度、评论、研究叙事和历史记录覆盖全部问题。可在“源自”中将一级假设移到另一个问题，也可引用另一问题下的实验结果。删除研究问题会连同所属假设一起删除，仍被其他问题引用的假设会保留。误删可按 ⌘Z 撤销。
 
-A plan can hold several research questions studied at the same time, such as the chapters of a thesis or the work packages of a project. Each question has its own tree, stacked under the first, and the progress, comments, research story and History cover all of them. A first-level hypothesis can be moved to another question (**Follows from** in its panel), and a hypothesis can follow from results under another question. Removing a question removes its hypotheses (⌘Z undoes it), except those also linked from another question.
+### 状态颜色与置信度
 
-### Colours
+灰色表示已计划，蓝色表示进行中，绿色表示得到支持，红色表示被反驳，琥珀色表示尚无定论，带删除线的灰色表示已放弃。实际结果未走到的分支会淡显。层级标签显示该层有多少假设已有结果。
 
-Grey: planned. Blue: running. Green: supported. Red: refuted. Amber: inconclusive. Struck-through grey: abandoned. Cards on a branch that the results did not take are faded. The label for each level (above its column, or beside its row when the tree grows up or down) shows how many hypotheses at that level have a result.
+置信度表示检验前你认为假设成立的可能性，会与预测一起锁定。研究叙事会将置信度和实际结果对照，例如“预先置信度达到 70% 的四个假设中，三个得到支持”。积累多次检验后，可以据此判断自己是否经常高估或低估某类假设。
 
-### Several parents
+### 与导师或合作者协作
 
-Sometimes two lines of inquiry lead to the same hypothesis, for example "if the emitters are not clogged, *or* if the nitrogen is low, check for leaching". Add the second parent under **Follows from**. A hypothesis is on the path as soon as any of its parents' results leads to it, and the story says which ones did ("Because H1 was refuted and H2 was supported"). Links that would make a loop are refused. Deleting a hypothesis keeps the follow-ups that are also linked from elsewhere: they move under that other parent.
+评论随计划文件保存，可通过邮件、共享盘或 Git 传递。每位合作者用自己的名字留言，处理后标记为已解决。计划面板会汇总所有假设上尚未解决的评论。只需阅读时，可发送分享网页。共同编辑文件时，应用会检查外部修改，在覆盖前提示重新加载。[保存、恢复与分享](#保存恢复与分享)
 
-### Confidence
+### 快照与历史比较
 
-The confidence is how likely you think the hypothesis is before testing it. It is locked with the prediction. The research story compares confidence with results ("Confident (70 % or more): 3 of 4 supported"), which shows over time whether your hunches are well calibrated.
+在开题、提交方案或举行指导会议时，可将当前假设、检验、预测、置信度和结果存为快照。“历史”会列出此后的新结果，以及新增、移动、删除和改写的假设。文字变动可对照新旧内容，整个比较结果也可复制为 Markdown，用于进度报告。
 
-### Working with a supervisor or co-authors
+### 导出假设树和日历
 
-Comments are stored in the plan file, so they travel with it: share the file (by email, a shared drive, git), and each person comments under their own name. Mark a comment **Resolve** once it is dealt with. The plan panel lists the open comments on all hypotheses.
+假设树可导出为 SVG 矢量图、PNG 高清图片或一页 16∶9 的 PowerPoint 幻灯片。幻灯片中的卡片、文字和连线均可在 PowerPoint、Keynote 或 Google 幻灯片中编辑。树会缩放到单页内。较大的树可先折叠不需要的分支。SVG 可在 Inkscape 或 Illustrator 中继续编辑。三种格式都使用浅色配色、当前字体及生长方向，保留标题、研究问题、图例、日期、里程碑和前置条件，并省略空分支占位。实验图表可在研究叙事和分享网页中查看。
 
-To share with someone who does not use Research Tree, use **Share page** (see [Saving and sharing](#saving-and-sharing)). If the file is changed outside the app while you have it open, for example by a co-author in a shared folder, the app says so and offers to reload it; it never overwrites their version without asking.
+日历也支持这三种格式。月视图导出当前月份，时间线导出完整时间范围，包含每行事项、条形、里程碑、依赖箭头和今天的位置。未排期事项会从图中省略，副标题注明数量。导出保留计划标题、图例、浅色配色和树的字体。PPTX 会将时间线缩放到一页，末端标签会移到条形之前。
 
-### Snapshots and History
+## 文件格式
 
-A snapshot keeps the plan as it is now: hypotheses, tests, predictions, confidence, results. Take one when you commit to a plan, such as a proposal or a committee meeting. **History** then lists what changed since: new results, hypotheses added, changed (with the old and new text), moved and removed. The comparison can be copied as Markdown, for a progress report.
-
-### Exporting the tree
-
-**PPTX** gives one 16:9 PowerPoint slide drawn with editable shapes: each card is a box with its text, joined to its parent by a connector, so you can move cards, edit text or restyle them in PowerPoint, Keynote or Google Slides. The tree is scaled to fit the slide; a large tree gets small, so for a long thesis plan you may want to hide branches (**−**) before exporting.
-
-**SVG** gives an image you can resize without losing quality, for slides or editing (Inkscape, Illustrator). **PNG** gives a high-resolution picture. Cards show their dates, ◆ milestones and requirements; the plots are in the research story and the shared page. All three use the light colours, the tree's font and its direction, leave out the empty-branch placeholders, and show the title, the research questions and a legend.
-
-### Exporting the calendar
-
-The **SVG**, **PNG** and **PPTX** buttons in the Calendar tab export what it shows: in **Month**, the month on screen; in **Timeline**, the whole timeline (not just the part scrolled into view), with its rows, bars, milestones, the links and requirements between them, and the line for today. Items without dates are left out (the subtitle says how many). All three use the light colours and the tree's font, with the plan's title and a legend. **PPTX** gives one 16:9 slide drawn with editable shapes; a timeline is narrowed to fit the slide, and labels near its end go before their bar.
-
-## File format
-
-A plan is one JSON file (`"format": "research-tree"`, `"version": 5`), UTF-8, with the hypotheses in the order they were created so that changes read well in a diff. Plots are stored in the file, once each, under `assets`. Files from versions 1 to 4 open without changes (the one `question` of versions 1 and 2 becomes the first of `questions`). Version 5 added `final`; Research Tree 0.6 and earlier cannot open it. A shared page carries the same JSON in `<script type="application/json" id="research-tree-plan">`.
+每份计划是一个 UTF-8 编码的 JSON 文件。`format` 为 `research-tree`，当前格式版本为 5。假设按创建顺序存放，方便比较修改。每张图只在 `assets` 中存一份。程序可直接读取第 1 至第 4 版文件，第 1、2 版的单一 `question` 会成为 `questions` 中的第一个问题。第 5 版新增 `final`，上游 0.6.0 及更早版本无法读取该格式。分享网页在 `<script type="application/json" id="research-tree-plan">` 中嵌入同一份数据。
 
 ```jsonc
 {
   "format": "research-tree",
   "version": 5,
   "title": "…",
-  "questions": [ { "id": "q1", "text": "…" }, { "id": "q-k3x0", "text": "…" } ],  // studied in parallel
+  "questions": [ { "id": "q1", "text": "…" }, { "id": "q-k3x0", "text": "…" } ],  // 并行研究的问题
   "context": "…",
-  "font": "serif",          // the tree's font: serif, sans, rounded or mono
-  "direction": "lr",        // which way the tree grows: lr, tb, rl or bt
+  "font": "serif",          // 树的字体，可选衬线、无衬线、圆体或等宽
+  "direction": "lr",        // 树的生长方向，依次为向右、向下、向左、向上
   "createdAt": "…", "updatedAt": "…",
-  "seq": 6,                 // creation counter, used for ordering
-  "comments": [ { "id": "…", "author": "…", "at": "…", "text": "…", "resolved": false } ],  // on the whole plan
-  "snapshots": [ { "id": "…", "name": "Thesis proposal", "at": "…",
+  "seq": 6,                 // 创建顺序，用于排序
+  "comments": [ { "id": "…", "author": "…", "at": "…", "text": "…", "resolved": false } ],  // 针对整份计划的评论
+  "snapshots": [ { "id": "…", "name": "开题报告", "at": "…",
                    "data": { "title": "…", "questions": [ … ], "context": "…", "nodes": { … } } } ],
   "events": [ { "id": "e-k3x1", "kind": "task | writing | presentation | meeting | deadline | other",
-                "title": "…", "start": "2026-10-01", "end": "2026-10-03",   // YYYY-MM-DD, or ""
+                "title": "…", "start": "2026-10-01", "end": "2026-10-03",   // 日期格式为年-月-日，未排期时为空字符串
                 "done": false, "milestone": false, "notes": "…",
-                "requires": [ … ] } ],   // as for a hypothesis
+                "requires": [ … ] } ],   // 与假设的前置条件格式相同
   "nodes": {
     "h3-k2x9": {
       "id": "h3-k2x9",
-      "parentId": "h1-a8f0",  // main parent; null for a first-level hypothesis
-      "branch": "refuted",    // which outcome of the main parent leads here
-      "rq": null,             // first-level hypotheses only: the id of their research question
-      "links": [ { "from": "h2-x0c1", "branch": "supported" } ],  // other parents
+      "parentId": "h1-a8f0",  // 主父节点，一级假设取 null
+      "branch": "refuted",    // 主父节点的哪种结果引出此假设
+      "rq": null,             // 仅用于一级假设，记录所属研究问题的标识
+      "links": [ { "from": "h2-x0c1", "branch": "supported" } ],  // 其他父节点
       "seq": 3,
       "hypothesis": "…",
-      "confidence": 70,       // 0–100, or null
+      "confidence": 70,       // 置信度为 0 至 100，或取 null
       "test": {
         "method": "…", "prediction": "…",
         "supportedIf": "…", "refutedIf": "…", "estimate": "…",
-        "start": "2026-09-10", "end": "2026-09-23",   // when the test runs: YYYY-MM-DD, or ""
-        "lockedAt": "2026-09-10T09:05:00.000Z",   // null until locked
+        "start": "2026-09-10", "end": "2026-09-23",   // 检验起止日期，未排期时为空字符串
+        "lockedAt": "2026-09-10T09:05:00.000Z",   // 尚未锁定时取 null
         "amendments": [ { "at": "…", "reason": "…", "previous": { … } } ]
       },
       "status": "planned | running | done | abandoned",
       "outcome": "supported | refuted | inconclusive | null",
       "conclusion": "…", "concludedAt": "…",
-      "evidence": [ { "label": "…", "url": "link, DOI or file path", "image": "img-…" } ],  // image: a plot in assets
-      "requires": [ { "id": "h1-a8f0", "need": "done | supported | refuted" } ],  // a hypothesis or an event
-      "milestone": false,       // shown as a milestone in the calendar
+      "evidence": [ { "label": "…", "url": "链接、DOI 或文件路径", "image": "img-…" } ],  // image 引用 assets 中的图
+      "requires": [ { "id": "h1-a8f0", "need": "done | supported | refuted" } ],  // 所依赖的假设或事件
+      "milestone": false,       // 是否在日历中显示为里程碑
       "notes": "…",
       "comments": [ … ],
       "collapsed": false,
-      "conclusionBox": false,   // the conclusion drawn as a box between this hypothesis and its follow-ups
-      "final": false,           // a final conclusion: the pathway ends here; its text is "conclusion"
+      "conclusionBox": false,   // 是否在本假设和后续假设之间显示结论框
+      "final": false,           // 是否为结束路径的最终结论，文字存于 conclusion
       "createdAt": "…"
     }
   },
-  "assets": { "img-k3x2": "data:image/png;base64,…" }   // plots, by id
+  "assets": { "img-k3x2": "data:image/png;base64,…" }   // 按标识保存图表
 }
 ```
 
-Hypotheses are stored flat, each pointing to its parents, so files stay easy to read and to compare in git. A file edited by hand still opens: missing fields are filled in, and broken parents, loops and links are repaired.
+假设以平面列表存储，通过父节点标识连接成树，便于在 Git 中查看差异。打开手工编辑过的文件时，程序会补全缺失字段，并修复失效的父节点、环路和连接。
 
-## Code
+## 代码结构
 
-Plain HTML, CSS and JavaScript, with no dependencies and no build step. The desktop app wraps the same `app/` folder.
+网页端使用原生 HTML、CSS 和 JavaScript，可直接打开，无需构建。桌面应用封装同一个 `app/` 目录。
 
-| File | Role |
+| 文件 | 用途 |
 | --- | --- |
-| `app/index.html` | The page |
-| `app/css/style.css` | Styles, light and dark, print |
-| `app/js/model.js` | Data model: IDs, outcomes, parents and links, final conclusions, requirements, events, plots, copy and paste, path state, comments, snapshots and comparison, loading and repairing files |
-| `app/js/tree.js` | Tree view: layout, edges, pan and zoom |
-| `app/js/panel.js` | Side panel editor, its text size and width |
-| `app/js/story.js` | Research story, as HTML and Markdown |
-| `app/js/history.js` | Snapshots and the comparison with now |
-| `app/js/calendar.js` | The calendar: month grid and timeline, dragging dates, events |
-| `app/js/calexport.js` | The calendar as SVG, PNG and a PowerPoint slide |
-| `app/js/export.js` | The tree as SVG and PNG |
-| `app/js/pptx.js` | The tree as a PowerPoint slide with editable shapes (writes the .pptx itself, no library) |
-| `app/js/files.js` | Open, safe save, remember the file, notice outside changes: desktop, Chrome/Edge, other browsers |
-| `app/js/store.js` | What is kept on this computer: the draft, the open file, saved versions (IndexedDB) |
-| `app/js/share.js` | The shared page: one `.html` file with the tree, the story and the plan |
-| `app/js/ui.js` | Dialogs, menus, the image viewer, reading images, and the commenter's name |
-| `app/js/example.js` | The examples offered by **Example**, and the greenhouse one |
-| `app/js/example-aci.js` | The aerosol–cloud–radiation example |
-| `app/js/app.js` | State, undo, drafts, saving and Autosave, opening files and drops, shortcuts |
-| `src-tauri/` | The desktop app: window, dialogs and file access (`tauri.conf.json`, `capabilities/default.json`) |
-| `.github/workflows/desktop.yml` | Builds the desktop installers for macOS, Windows and Linux |
+| `rt.py`、`start.cmd`、`start.sh` | 组内版启动入口、本机配置、SSH 隧道和 MCP 注册。 |
+| `server/server.py`、`app/js/server.js` | 同步服务、服务端版本历史，以及浏览器端的计划读写。 |
+| `mcp/server.mjs` | 让支持 MCP 的客户端读写计划、假设和证据。 |
+| `app/index.html`、`app/css/style.css` | 页面结构、浅色与深色主题、打印样式。 |
+| `app/js/model.js` | 数据模型、标识、结果、父节点、最终结论、前置条件、事件、图表、复制粘贴、路径状态、评论、快照比较，以及文件加载与修复。 |
+| `app/js/tree.js`、`app/js/panel.js` | 树的布局、连线、平移和缩放，以及侧栏编辑器的字号和宽度。 |
+| `app/js/story.js`、`app/js/history.js` | 生成 HTML 或 Markdown 格式的研究叙事，保存快照并与当前计划比较。 |
+| `app/js/calendar.js`、`app/js/calexport.js` | 月视图、时间线、日期拖动和事件管理，以及日历的 SVG、PNG、PPTX 导出。 |
+| `app/js/export.js`、`app/js/pptx.js` | 将树导出为 SVG、PNG，或直接写成含可编辑形状的 PowerPoint 幻灯片。 |
+| `app/js/files.js`、`app/js/store.js` | 打开文件、安全保存、记住当前文件和检测外部修改。通过 IndexedDB 保存本机草稿和旧版本。 |
+| `app/js/share.js`、`app/js/ui.js` | 生成内嵌整份计划的分享网页，以及对话框、菜单、图片加载查看和评论署名。 |
+| `app/js/example.js`、`app/js/example-aci.js` | 示例选择、温室研究示例和气溶胶研究示例。 |
+| `app/js/app.js` | 应用状态、撤销、草稿、自动保存、文件拖放和快捷键。 |
+| `src-tauri/` | 桌面窗口、系统对话框和文件访问。配置在 `tauri.conf.json` 和 `capabilities/default.json`。 |
+| `.github/workflows/desktop.yml` | 构建 macOS、Windows 和 Linux 桌面安装包。 |
 
-## License
+## 许可证
 
-Copyright © 2026 Anderson Da Silva.
+版权所有 © 2026 Anderson Da Silva。
 
-Research Tree is free software: you can redistribute it and/or modify it under the terms of the [GNU General Public License](LICENSE) as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. It is distributed in the hope that it will be useful, but without any warranty; see the license for details.
+Research Tree 是自由软件，依据自由软件基金会发布的《GNU 通用公共许可证》第 3 版或任何后续版本授权。任何人均可使用、研究、修改和分享本程序，包括用于工作和教学。分发修改版时，须按相同许可证提供相应源码。本程序按现状提供，不附任何担保。具体条款见[许可证全文](LICENSE)。
 
-In short: anyone may use, study, change and share Research Tree, including for work and teaching. Whoever distributes a changed version must share its source code under the same license.
-
-**Your plans are yours.** The license covers the program, not what you make with it: plan files, shared pages, exported images and research stories belong to their authors, who can share or publish them under any terms.
-
-The desktop app is built with [Tauri](https://tauri.app) and its plugins (MIT or Apache 2.0), whose licenses allow this.
+计划文件、分享网页、导出图片和研究叙事归各自作者所有，作者可自行决定这些作品的分享或发布条件。桌面版使用 Tauri 及其插件，相关组件采用 MIT 或 Apache 2.0 许可证。[Tauri 项目](https://tauri.app)
