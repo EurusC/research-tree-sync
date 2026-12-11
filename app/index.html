@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Research Tree</title>
+  <meta name="generator" content="Research Tree 0.6.1+sync.1">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
+    <div class="brand" title="Research Tree 0.6.1+sync.1 (plans synced with a Research Tree server)">
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5" cy="12" r="2.4"/><circle cx="19" cy="6" r="2.4"/><circle cx="19" cy="18" r="2.4"/><path d="M7.4 12h3.1c2 0 2-6 4.2-6h1.9M10.5 12c2 0 2 6 4.2 6h1.9"/></g></svg>
       <span>Research Tree</span>
     </div>
@@ -19,6 +20,7 @@
     </div>
     <nav class="actions">
       <div class="group">
+        <button type="button" id="btnServer" title="Plans on the server: open one, or put this plan there so every browser sees the latest version" hidden>☁ Server</button>
         <button type="button" id="btnNew" title="New plan">New</button>
         <button type="button" id="btnOpen" title="Open a plan (⌘O)">Open…</button>
         <button type="button" id="btnSave" class="primary" title="Save (⌘S)">Save</button>
@@ -157,6 +159,7 @@
   <script src="js/share.js"></script>
   <script src="js/example.js"></script>
   <script src="js/example-aci.js"></script>
+  <script src="js/server.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

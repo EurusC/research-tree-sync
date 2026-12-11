@@ -1,4 +1,32 @@
-# Research Tree
+# Research Tree 组内同步版
+
+Research Tree 用一棵树记录研究问题、假设和实验结果。每张假设卡都可以写下检验方法、判断标准和证据，再按实验结果接上下一步假设。组内同步版可把整棵树保存在本机，或让多台电脑通过 SSH 打开 VPS 上的同一份计划。
+
+## 第一次使用
+
+1. 安装 Python 3.7 或更高版本，准备好 Chrome 或 Edge。
+2. 在发布页的 **Assets** 下下载组内部署 ZIP，完整解压到一个文件夹。[下载 0.6.1+sync.1](https://github.com/EurusC/research-tree-sync/releases/tag/sync-0.6.1-1)
+3. Windows 双击 `start.cmd`。Linux 或 macOS 在解压目录打开终端，运行 `sh start.sh`。使用期间保持启动窗口开着。
+4. 浏览器会打开 `http://127.0.0.1:8797/research-tree/`。填写标题和研究问题，点 **Save**，输入计划名，再点 **Save to server**。之后的修改约两秒后自动保存。想先看一棵完整的树，可以点 **Example**。
+
+默认数据目录是用户主目录下的 `ResearchTree`。其中 `plans/` 保存当前计划，`history/` 为每个计划保留最近 200 个旧版本。备份时复制整个 `ResearchTree` 文件夹即可。
+
+## 可选部署方式
+
+| 想做什么 | 怎样启用 |
+| --- | --- |
+| 在多台电脑上打开同一份计划 | 在 `research-tree.ini` 中填写能通过 SSH 登录的 Linux VPS，在一台电脑上运行一次 `python rt.py setup-vps`。其余电脑填写同一连接信息，再运行启动脚本。 |
+| 让 Claude Code 读写计划和证据 | 安装 Node.js 20+、npm 和 Claude Code，运行 `python rt.py mcp` 完成注册。使用时保持 Research Tree 运行。 |
+
+在 macOS 和 Linux 上可将上述命令中的 `python` 换成 `python3`。配置示例、端口设置和停止服务的方法见[中文部署说明](INSTALL.md)。
+
+## 实测范围
+
+Windows 和 Linux 均从发布 ZIP 解压启动，并验证了保存和重启恢复。Windows 另用全新 Edge 配置验证了自动保存和版本历史。Linux VPS 通过真实 SSH 隧道验证了读写、带数据升级和停服后保留计划。Claude Code 在隔离配置中完成注册，含 MCP 在内的 9 项自动测试全部通过。macOS 尚待真机验证。VPS 自启命令已单独运行，整机重启尚待验证。
+
+本版基于 Anderson Da Silva 的 Research Tree v0.6.1，沿用 GPL-3.0-or-later 许可证。[上游仓库](https://github.com/Andersyes/Research-plan-maker) · [组内版改动](CHANGES-SYNC.md) · [许可证](LICENSE)
+
+## Upstream Research Tree
 
 A tool for planning and following a research project as a tree of hypotheses.
 
@@ -33,7 +61,7 @@ You can also drop a plan file on the window to open it.
 
 The same app in its own window, for **macOS** (Apple silicon and Intel), **Windows** and **Linux**, with native open and save dialogs, Autosave on every system, and a check when you close the window with unsaved changes.
 
-**Download:** the installers are on the repository's [Releases](../../releases) page:
+**Download:** the upstream desktop installers are on the [upstream Releases](https://github.com/Andersyes/Research-plan-maker/releases) page:
 
 | System | File |
 | --- | --- |

@@ -28,6 +28,9 @@
 
   /* ---------- remembering the open file ---------- */
   async function remember(file) {
+    // local addition: a server plan is remembered by name; any other file forgets it
+    if (RT.server) RT.server.remember(file && file.handle && file.handle.server ? file.handle.name : null);
+    if (file && file.handle && file.handle.server) return;
     if (T) { try { if (file && file.handle) localStorage.setItem(LAST_PATH, file.handle); else localStorage.removeItem(LAST_PATH); } catch (e) { /* ignore */ } return; }
     if (!hasFS) return;
     if (file && file.handle) await RT.store.put('files', 'current', file.handle);
@@ -35,6 +38,8 @@
   }
 
   async function recall() {
+    const srv = RT.server && RT.server.available && RT.server.remembered();
+    if (srv) return { name: srv + '.research.json', handle: { server: true, name: srv } };
     if (T) { try { const p = localStorage.getItem(LAST_PATH); return p ? { name: baseName(p), handle: p } : null; } catch (e) { return null; } }
     if (!hasFS) return null;
     const h = await RT.store.get('files', 'current');
@@ -43,7 +48,7 @@
 
   /* Asks for write access when the browser needs it (only during a click). */
   async function permitted(handle, ask) {
-    if (T || typeof handle.queryPermission !== 'function') return true;
+    if (T || handle.server || typeof handle.queryPermission !== 'function') return true;
     const o = { mode: 'readwrite' };
     try {
       if ((await handle.queryPermission(o)) === 'granted') return true;
@@ -54,6 +59,7 @@
   /* When the file was last changed on disk; null if unknown, 'missing' if gone. */
   async function lastModified(file, ask) {
     if (!file || !file.handle) return null;
+    if (file.handle.server) return RT.server.version(file.handle.name);
     try {
       if (T) {
         if (!(await T.fs.exists(file.handle))) return 'missing';
@@ -68,6 +74,7 @@
   }
 
   async function read(file) {
+    if (file.handle && file.handle.server) return (await RT.server.get(file.handle.name)).text;
     if (T) return T.fs.readTextFile(file.handle);
     return (await file.handle.getFile()).text();
   }
@@ -123,6 +130,11 @@
 
   /* ---------- save ---------- */
   async function writeTo(file, text) {
+    if (file.handle && file.handle.server) {
+      // the server refuses the save if the plan changed since version file.lastModified
+      file.lastModified = await RT.server.put(file.handle.name, text, file.lastModified);
+      return file;
+    }
     if (T) {
       // write beside, read back, then replace: the old file stays whole until the new one is complete
       const tmp = file.handle + '.saving';

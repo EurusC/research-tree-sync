@@ -20,6 +20,7 @@
   RT.mode = { simple: (() => { try { return localStorage.getItem(MODE_KEY) === 'simple'; } catch (e) { return false; } })() };
   const HISTORY = 200;
   const AUTOSAVE_DELAY = 2000, AUTO_BACKUP_EVERY = 10 * 60 * 1000;
+  const SERVER_POLL = 4000;   // local addition: how often an open server plan checks for a newer version
 
   const S = {
     plan: null,
@@ -76,7 +77,8 @@
       storedAssets.add(id);
       RT.store.put('kv', 'asset:' + id, M.asset(id));
     }
-    const d = { plan: S.present, name: S.file.name, lastModified: num(S.file.lastModified), saved: S.present === S.saved, at: Date.now() };
+    const d = { plan: S.present, name: S.file.name, lastModified: num(S.file.lastModified), saved: S.present === S.saved, at: Date.now(),
+      server: serverName() };
     RT.store.put('kv', 'draft', d).then((ok) => {
       if (ok) { try { localStorage.removeItem(LEGACY_DRAFT); } catch (e) { /* ignore */ } return; }
       try { localStorage.setItem(LEGACY_DRAFT, JSON.stringify(d)); }
@@ -92,6 +94,19 @@
     const d = await RT.store.get('kv', 'draft');
     if (d && d.plan) return d;
     try { return JSON.parse(localStorage.getItem(LEGACY_DRAFT) || 'null'); } catch (e) { return null; }
+  }
+
+  /* The draft's plan, with its plots put back from where they are kept apart. */
+  async function draftPlan(draft) {
+    const raw = JSON.parse(draft.plan);
+    raw.assets = {};
+    for (const n of Object.values(raw.nodes || {})) for (const ev of n.evidence || []) {
+      if (ev && ev.image && !raw.assets[ev.image]) {
+        const v = await RT.store.get('kv', 'asset:' + ev.image);
+        if (v) { raw.assets[ev.image] = v; storedAssets.add(ev.image); }
+      }
+    }
+    return M.normalize(raw);
   }
 
   function restore() {
@@ -113,8 +128,12 @@
     S.file.lastModified = num(S.file.lastModified);
     S.present = snap(); S.past = []; S.future = [];
     S.saved = opts.dirty ? '' : S.present;
-    S.sel = null; S.fitNext = true; S.seenOutside = null;
+    if (opts.soft) { if (S.sel && !plan.nodes[S.sel] && !M.question(plan, S.sel) && !M.eventOf(plan, S.sel)) S.sel = null; }   // live update from the server
+    else { S.sel = null; S.fitNext = true; }
+    S.seenOutside = null;
     S.autosavePaused = null; S.needsPermission = false; S.lastSavedAt = null;
+    S.lastSyncAt = serverName() ? Date.now() : null;
+    if (RT.server && RT.server.available) RT.server.showInAddress(serverName());
     persistDraft();
     if (!opts.keepRemembered) RT.files.remember(S.file);
     RT.panel.render();
@@ -149,6 +168,7 @@
     const dirty = isDirty();
     const time = (t) => new Date(t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
     if (S.saving) return { text: 'Saving…', cls: 'saving' };
+    if (!dirty && serverName()) return { text: '☁ Synced ' + time(Math.max(S.lastSavedAt || 0, S.lastSyncAt || 0)), cls: 'ok', title: 'The latest version on the server. Changes made elsewhere appear here within a few seconds.' };
     if (!dirty) return S.lastSavedAt ? { text: 'Saved ' + time(S.lastSavedAt), cls: 'ok' } : { text: '', cls: '' };
     if (S.autosavePaused) return { text: '● Autosave paused', cls: 'warn', title: `Autosave paused: ${S.autosavePaused}. Press Save.` };
     if (S.file.handle && autosaveOn && S.needsPermission) return { text: '● Unsaved: press Save', cls: 'warn', title: 'After a reload the browser asks once more before writing to the file.' };
@@ -160,7 +180,7 @@
     const title = S.plan.title.trim() || 'Untitled research plan';
     const st = saveState();
     $('docTitle').textContent = title;
-    $('fileName').textContent = S.file.name || 'not saved to a file yet';
+    $('fileName').textContent = serverName() ? '☁ ' + serverName() : S.file.name || 'not saved to a file yet';
     const el = $('saveState');
     el.textContent = st.text; el.className = 'save-state ' + st.cls; el.title = st.title || '';
     $('autosaveWrap').hidden = !RT.files.canWriteBack;
@@ -405,6 +425,12 @@
 
   /* The file was changed by someone else (a co-author, a sync folder). */
   async function reloadFromDisk() {
+    if (serverName()) {
+      if (isDirty() && !(await RT.ui.confirm('Reloading replaces your changes with the version on the server. Your version stays in History → Saved versions.', { title: 'Reload from the server', okLabel: 'Reload', danger: true }))) return;
+      if (isDirty()) backup(M.serialize(S.plan), 'replaced');
+      if (await pullServer(true)) toast('Reloaded ' + serverName() + ' from the server');
+      return;
+    }
     if (isDirty() && !(await RT.ui.confirm('Reloading replaces your changes with the version on disk. Your version stays in History → Saved versions.', { title: 'Reload the file', okLabel: 'Reload', danger: true }))) return;
     try {
       if (isDirty()) backup(M.serialize(S.plan), 'replaced');
@@ -415,6 +441,67 @@
       backup(M.serialize(plan), 'opened');
       toast('Reloaded ' + S.file.name);
     } catch (e) { toast('Could not reload: ' + e.message, 6000); }
+  }
+
+  /* ---------- plans on the server (local addition) ---------- */
+  function changedWhere() {
+    return serverName() ? `${serverName()} was changed on the server (in another browser or by Claude)` : `${S.file.name} was changed outside Research Tree, maybe by a co-author`;
+  }
+  function serverName() { return S.file && S.file.handle && S.file.handle.server ? S.file.handle.name : null; }
+
+  /* Loads the server's latest version of the open server plan. `loud`: a
+   * full reload (new undo history, fit to window); otherwise a live update
+   * that keeps the selection and the view. */
+  let pulling = false;
+  async function pullServer(loud) {
+    const name = serverName();
+    if (!name || pulling) return false;
+    pulling = true;
+    try {
+      const r = await RT.server.get(name);
+      if (serverName() !== name || (!loud && (isDirty() || typingTimer || S.saving))) return false;   // things moved on meanwhile
+      const plan = M.parseText(r.text);
+      load(plan, Object.assign({}, S.file, { lastModified: r.version }), { keepRemembered: true, soft: !loud });
+      return true;
+    } catch (e) {
+      if (loud) toast('Could not load from the server: ' + e.message, 6000);
+      return false;
+    } finally { pulling = false; }
+  }
+
+  async function openServer(name) {
+    if (!(await discardOK())) return;
+    try {
+      const r = await RT.server.get(name);
+      const plan = M.parseText(r.text);
+      load(plan, { name: name + '.research.json', handle: { server: true, name }, lastModified: r.version });
+      backup(M.serialize(plan), 'opened');
+      toast('Opened ' + name + ' from the server.');
+    } catch (e) { toast(`Could not open ${name} from the server: ${e.message}`, 8000); }
+  }
+
+  /* Puts the open plan on the server under a new name; it is the open file from then on. */
+  async function uploadToServer(name) {
+    commit();
+    S.plan.updatedAt = new Date().toISOString();
+    const text = M.serialize(S.plan);
+    try {
+      const version = await RT.server.put(name, text, null);
+      S.present = snap();
+      S.file = { name: name + '.research.json', handle: { server: true, name }, lastModified: version };
+      S.saved = S.present; S.lastSavedAt = Date.now(); S.autosavePaused = null; S.seenOutside = null;
+      RT.files.remember(S.file);
+      RT.server.showInAddress(name);
+      persistDraft();
+      backup(text, 'saved');
+      chrome();
+      toast(`Saved to the server as ${name}. Opening this address now shows it, on any computer.`, 7000);
+      return true;
+    } catch (e) { toast('Could not save to the server: ' + e.message, 8000); return false; }
+  }
+
+  function serverDialog() {
+    RT.server.dialog({ current: serverName, open: openServer, upload: uploadToServer, title: () => S.plan.title });
   }
 
   async function checkOutside() {
@@ -428,9 +515,15 @@
       return;
     }
     if (typeof lm !== 'number' || S.file.lastModified == null || lm <= S.file.lastModified || lm === S.seenOutside) return;
+    if (serverName() && !isDirty() && !typingTimer) {   // local addition: live update from the server
+      const a = document.activeElement;
+      if (a && a.closest && a.closest('#panel') && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;   // not while a field has the focus
+      await pullServer(false);
+      return;
+    }
     S.seenOutside = lm;
     pauseAutosave('the file was changed outside Research Tree');
-    toast(`${S.file.name} was changed outside Research Tree, maybe by a co-author.${isDirty() ? ' Autosave is paused so neither version is lost.' : ''}`, 0, { label: 'Reload theirs', run: reloadFromDisk });
+    toast(`${changedWhere()}.${isDirty() ? ' Autosave is paused so neither version is lost.' : ''}`, 0, { label: 'Reload theirs', run: reloadFromDisk });
   }
 
   function pauseAutosave(why) { S.autosavePaused = why; clearTimeout(autosaveTimer); chrome(); }
@@ -454,6 +547,8 @@
   async function save(as, opts) {
     const auto = !!(opts && opts.auto);
     if (S.saving) return false;
+    // with a Research Tree server, a plan that is not in a file yet is saved to the server
+    if (!as && !auto && !S.file.handle && RT.server && RT.server.available) { serverDialog(); return false; }
     commit();
     S.saving = true;
     chrome();
@@ -465,7 +560,7 @@
           toast(`${S.file.name} was moved or deleted. Choose where to save the plan.`, 6000);
           as = true;
         } else if (typeof lm === 'number' && S.file.lastModified != null && lm > S.file.lastModified) {
-          if (auto) { S.seenOutside = lm; pauseAutosave('the file was changed outside Research Tree'); toast(`${S.file.name} was changed outside Research Tree, maybe by a co-author. Autosave is paused so their version is not overwritten.`, 0, { label: 'Reload theirs', run: reloadFromDisk }); return false; }
+          if (auto) { S.seenOutside = lm; pauseAutosave('the file was changed outside Research Tree'); toast(`${changedWhere()}. Autosave is paused so their version is not overwritten.`, 0, { label: 'Reload theirs', run: reloadFromDisk }); return false; }
           const replace = await RT.ui.confirm(`${S.file.name} was changed outside Research Tree since you opened it, maybe by a co-author. Saving now replaces their version. To keep both, cancel, use Save as… for yours, then open theirs.`, { title: 'The file changed on disk', okLabel: 'Replace their version', danger: true });
           if (!replace) return false;
         }
@@ -610,6 +705,7 @@
     modeButtons();
 
     $('btnNew').onclick = newPlan;
+    $('btnServer').onclick = serverDialog;
     $('btnOpen').onclick = open;
     $('btnSave').onclick = () => save(false);
     $('btnSaveAs').onclick = () => save(true);
@@ -691,6 +787,7 @@
     });
     window.addEventListener('resize', () => queueRender());
     window.addEventListener('focus', checkOutside);
+    setInterval(() => { if (serverName() && !document.hidden) checkOutside(); }, SERVER_POLL);   // local addition
 
     if (RT.files.desktop) {
       document.documentElement.classList.add('desktop');
@@ -709,20 +806,43 @@
 
     // Pick up where the last session left off.
     const draft = await readDraft();
+
+    // local addition: on the hosted site, open the plan from the server
+    if (await RT.server.probe()) {
+      $('btnServer').hidden = false;
+      let plans = [];
+      try { plans = await RT.server.list(); } catch (e) { /* treated as none */ }
+      const has = (n) => n && plans.some((p) => p.name === n);
+      const want = RT.server.requested(), mem = RT.server.remembered();
+      const name = has(want) ? want : has(mem) ? mem : !want && plans.length ? plans[0].name : null;
+      if (want && !has(want)) toast(`There is no plan named ${want} on the server.`, 8000);
+      if (name) {
+        const file = { name: name + '.research.json', handle: { server: true, name }, lastModified: null };
+        if (draft && draft.plan && !draft.saved && draft.server === name) {
+          // unsaved edits to this server plan: keep them; saving checks the server version first
+          try {
+            load(await draftPlan(draft), Object.assign(file, { lastModified: draft.lastModified || null }), { dirty: true });
+            toast('Restored your unsaved changes to ' + name + '.');
+            scheduleAutosave();
+            return;
+          } catch (e) { /* fall through to the server version */ }
+        }
+        if (draft && draft.plan && !draft.saved) RT.store.addBackup(draft.name || 'Untitled', draft.plan, 'replaced');
+        try {
+          const r = await RT.server.get(name);
+          load(M.parseText(r.text), Object.assign(file, { lastModified: r.version }));
+          if (draft && draft.plan && !draft.saved && draft.server !== name) toast('Your unsaved work from last time is in History → Saved versions.', 8000);
+          return;
+        } catch (e) { toast(`Could not open ${name} from the server: ${e.message}`, 8000); }
+      }
+    }
+
     if (draft && draft.plan) {
       try {
         const remembered = await RT.files.recall();
         const file = { name: draft.name || null, handle: null, lastModified: draft.lastModified || null };
         if (remembered && remembered.name === draft.name) file.handle = remembered.handle;
-        const raw = JSON.parse(draft.plan);
-        raw.assets = {};   // its plots, kept apart
-        for (const n of Object.values(raw.nodes || {})) for (const ev of n.evidence || []) {
-          if (ev && ev.image && !raw.assets[ev.image]) {
-            const v = await RT.store.get('kv', 'asset:' + ev.image);
-            if (v) { raw.assets[ev.image] = v; storedAssets.add(ev.image); }
-          }
-        }
-        load(M.normalize(raw), file, { dirty: !draft.saved, keepRemembered: true });
+        load(await draftPlan(draft), file, { dirty: !draft.saved, keepRemembered: true });
         if (!draft.saved) {
           toast('Restored your unsaved work from last time.');
           scheduleAutosave();

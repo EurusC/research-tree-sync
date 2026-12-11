@@ -1,6 +1,6 @@
 {
   "name": "research-tree",
-  "version": "0.6.1",
+  "version": "0.6.1+sync.1",
   "private": true,
   "description": "Plan and follow research as a tree of hypotheses.",
   "license": "GPL-3.0-or-later",

@@ -635,3 +635,16 @@ button.danger { background: var(--refuted); border-color: var(--refuted); color:
 .fin-row .hint { line-height: 1.4; }
 .fin-panel .p-badge { color: var(--ink-2); }
 .fin-panel.fs-path .p-badge, .fin-panel.fs-path .p-id { color: var(--accent); }
+
+/* Plans on the server */
+.server-dialog { width: min(560px, 92vw); }
+.srv-list { list-style: none; margin: 10px 0; padding: 0; max-height: 50vh; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+.srv-list li + li { border-top: 1px solid var(--line); }
+.srv-list li.none { padding: 12px; color: var(--ink-3); }
+.srv-list button { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; width: 100%; text-align: left; border: 0; border-radius: 0; padding: 8px 12px; background: transparent; }
+.srv-list button:hover { background: var(--st-bg, rgba(0,0,0,.04)); }
+.srv-list li.on button { box-shadow: inset 3px 0 0 var(--accent); }
+.srv-list button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
+.srv-list button i { grid-column: 1 / -1; font-style: normal; font-size: 12px; color: var(--ink-3); }
+.srv-up { display: flex; align-items: flex-end; gap: 8px; margin: 10px 0; }
+.srv-up label { flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--ink-2); }

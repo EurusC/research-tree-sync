@@ -639,7 +639,12 @@ window.RT = window.RT || {};
     if (n.outcome) n.status = 'done';
     n.conclusion = str(r.conclusion);
     n.concludedAt = typeof r.concludedAt === 'string' ? r.concludedAt : null;
-    n.evidence = Array.isArray(r.evidence) ? r.evidence.map((e) => ({ label: str(e && e.label), url: str(e && e.url), image: e && typeof e.image === 'string' && e.image ? e.image : null })) : [];
+    n.evidence = Array.isArray(r.evidence) ? r.evidence.map((e) => {
+      const item = { label: str(e && e.label), url: str(e && e.url), image: e && typeof e.image === 'string' && e.image ? e.image : null };
+      // sync build: images pasted in 0.4.0+local builds were stored as a data URL in `url`; keep them as plots
+      if (!item.image && isImage(item.url)) { item.image = putAsset(item.url); item.url = ''; }
+      return item;
+    }) : [];
     n.milestone = !!r.milestone;
     n.requires = normReqs(r.requires);
     n.notes = str(r.notes);
